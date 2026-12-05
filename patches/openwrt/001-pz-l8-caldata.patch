@@ -38,10 +38,9 @@ diff --git a/target/linux/qualcommax/ipq50xx/base-files/etc/hotplug.d/firmware/1
 index dbe13c5475..2305d90f02 100644
 --- a/target/linux/qualcommax/ipq50xx/base-files/etc/hotplug.d/firmware/11-ath11k-caldata
 +++ b/target/linux/qualcommax/ipq50xx/base-files/etc/hotplug.d/firmware/11-ath11k-caldata
-@@ -51,6 +51,13 @@ case "$FIRMWARE" in
- 	xiaomi,redmi-ax5400)
- 		caldata_extract "0:art" 0x1000 0x20000
- 		;;
+@@ -10,5 +10,12 @@ case "$FIRMWARE" in
+ "ath11k/IPQ5018/hw1.0/cal-ahb-c000000.wifi.bin")
+ 	case "$board" in
 +	cmcc,pz-l8)
 +		caldata_extract "0:art" 0x1000 0x20000
 +		label_mac=$(mtd_get_mac_binary 0:art 0)
@@ -49,13 +48,12 @@ index dbe13c5475..2305d90f02 100644
 +		ath11k_remove_regdomain
 +		ath11k_set_macflag
 +		;;
- 	yuncore,ax830|\
- 	yuncore,ax850)
- 		caldata_extract "0:ART" 0x1000 0x20000
-@@ -98,6 +105,13 @@ case "$FIRMWARE" in
- 		ath11k_remove_regdomain
- 		ath11k_set_macflag
- 		;;
+ 	avm,fritzbox-4050)
+ 		/usr/bin/fritz_cal_extract -i 44 -s 0x480800 -e 0x207 \
+ 			-l 131072 -o /lib/firmware/$FIRMWARE \
+@@ -108,5 +115,12 @@ case "$FIRMWARE" in
+ "ath11k/QCN6122/hw1.0/cal-ahb-b00a040.wifi.bin")
+ 	case "$board" in
 +	cmcc,pz-l8)
 +		caldata_extract "0:art" 0x26800 0x20000
 +		label_mac=$(mtd_get_mac_binary 0:art 0)
@@ -63,6 +61,6 @@ index dbe13c5475..2305d90f02 100644
 +		ath11k_remove_regdomain
 +		ath11k_set_macflag
 +		;;
- 	yuncore,ax830)
- 		caldata_extract "0:ART" 0x4c000 0x20000
- 		label_mac=$(mtd_get_mac_binary 0:ART 0)
+ 	avm,fritzbox-4050)
+ 		/usr/bin/fritz_cal_extract -i 44 -s 0x484000 -e 0x208 \
+ 			-l 131072 -o /lib/firmware/$FIRMWARE \
