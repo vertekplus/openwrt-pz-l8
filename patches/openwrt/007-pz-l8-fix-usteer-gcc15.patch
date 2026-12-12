@@ -1,0 +1,59 @@
+
+diff --git a/feeds/packages/net/usteer/patches/100-fix-gcc15-unused-result.patch b/feeds/packages/net/usteer/patches/100-fix-gcc15-unused-result.patch
+new file mode 100644
+index 0000000..1111111
+--- /dev/null
++++ b/feeds/packages/net/usteer/patches/100-fix-gcc15-unused-result.patch
+@@ -0,0 +1,44 @@
++From: OpenWrt PZ-L8 Build
++Subject: [PATCH] usteer: fix GCC 15 unused-result errors
++
++Check return values of libpcap functions to fix compilation
++with GCC 15 and -Werror=unused-result.
++
++--- a/monitor.c
+++++ b/monitor.c
++@@ -190,8 +190,28 @@ int main(int argc, char **argv)
++ 	}
++ 
++-	pcap_compile(pcap, &fp, "port "APMGR_PORT_STR, 1, PCAP_NETMASK_UNKNOWN);
++-	pcap_setfilter(pcap, &fp);
+++	if (pcap_compile(pcap, &fp, "port "APMGR_PORT_STR,
+++			 1, PCAP_NETMASK_UNKNOWN) < 0) {
+++		fprintf(stderr, "pcap_compile failed: %s\n", pcap_geterr(pcap));
+++		pcap_close(pcap);
+++		return 1;
+++	}
+++
+++	if (pcap_setfilter(pcap, &fp) < 0) {
+++		fprintf(stderr, "pcap_setfilter failed: %s\n", pcap_geterr(pcap));
+++		pcap_freecode(&fp);
+++		pcap_close(pcap);
+++		return 1;
+++	}
+++
+++	pcap_freecode(&fp);
++ 
++ 	switch (pcap_datalink(pcap)) {
++ 	case DLT_EN10MB:
++@@ -203,11 +223,17 @@ int main(int argc, char **argv)
++ 		break;
++ 	default:
++ 		fprintf(stderr, "Invalid link type\n");
++-		return -1;
+++		pcap_close(pcap);
+++		return 1;
++ 	}
++ 
++-	pcap_loop(pcap, 0, recv_packet, NULL);
+++	int ret = pcap_loop(pcap, 0, recv_packet, NULL);
+++	if (ret == PCAP_ERROR) {
+++		fprintf(stderr, "pcap_loop failed: %s\n", pcap_geterr(pcap));
+++		pcap_close(pcap);
+++		return 1;
+++	}
+++
++ 	pcap_close(pcap);
++ 
++ 	return 0;
++ }
